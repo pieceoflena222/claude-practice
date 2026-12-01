@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>앱스스크립트 자동화 실습실 | 청양군청 AI 실무교육</title>
+<meta name="description" content="청양군청 공직자를 위한 구글 앱스스크립트 자동화 실습실 (교육용)">
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --navy:#1B2A4E; --navy-2:#2B3D6B; --navy-soft:#EEF1F8;
+  --magenta:#D6246E; --magenta-soft:#FCE8F1;
+  --teal:#14A3A3; --teal-soft:#E6F6F6;
+  --ink:#1E2433; --muted:#5B6478; --line:#E2E6EF; --bg:#FFFFFF; --bg-alt:#F7F8FC;
+  --radius:18px; --shadow:0 6px 24px rgba(27,42,78,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:18px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--navy)}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0;scroll-margin-top:64px}
+section.alt{background:var(--bg-alt)}
+h1,h2,h3{line-height:1.35;margin:0 0 .5em;color:var(--navy)}
+h2{font-size:clamp(26px,4vw,36px)}
+h3{font-size:21px}
+.eyebrow{display:inline-block;font-size:15px;font-weight:700;color:var(--magenta);background:var(--magenta-soft);padding:4px 14px;border-radius:999px;margin-bottom:14px}
+.lead{font-size:19px;color:var(--muted);max-width:760px}
+.note{font-size:13px;color:#8A92A6;margin-top:14px}
+.note::before{content:"ⓘ ";}
+
+/* nav */
+.topnav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topnav .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{font-weight:800;color:var(--navy);font-size:17px;white-space:nowrap;text-decoration:none}
+.brand b{color:var(--magenta)}
+.navlinks{display:flex;gap:4px;overflow-x:auto;margin-left:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{white-space:nowrap;text-decoration:none;font-size:16px;font-weight:600;color:var(--muted);padding:8px 12px;border-radius:10px}
+.navlinks a:hover{background:var(--navy-soft);color:var(--navy)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font-weight:700;border-radius:14px;padding:14px 26px;font-size:18px;transition:transform .15s,box-shadow .15s,background .15s;text-decoration:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--magenta);color:#fff;box-shadow:0 8px 20px rgba(214,36,110,.28)}
+.btn-primary:hover{background:#BE1C60}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy-2)}
+.btn-ghost{background:#fff;color:var(--navy);border:2px solid var(--line)}
+.btn-ghost:hover{border-color:var(--navy)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.copy-btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+.copy-btn:hover{background:var(--navy-2)}
+.copy-btn.done{background:var(--teal)}
+:focus-visible{outline:3px solid var(--magenta);outline-offset:2px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:96px 0 88px;background:
+  radial-gradient(circle at 88% 12%,rgba(214,36,110,.10),transparent 40%),
+  radial-gradient(circle at 6% 92%,rgba(27,42,78,.08),transparent 45%),#fff}
+.hero .badge{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:700;color:var(--navy);border:1.5px solid var(--line);padding:6px 14px;border-radius:999px;background:#fff}
+.hero .badge i{width:8px;height:8px;border-radius:50%;background:var(--magenta);display:inline-block}
+.hero h1{font-size:clamp(30px,5.4vw,54px);margin:22px 0 18px;letter-spacing:-.5px}
+.hero h1 .hl{color:var(--magenta)}
+.hero h1 small{display:block;font-size:.5em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.hero p.sub{font-size:clamp(18px,2.4vw,22px);color:var(--muted);max-width:720px;margin:0 0 34px}
+.hero p.sub b{color:var(--navy)}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.hero-flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+.hero-flow span{background:var(--navy-soft);color:var(--navy);font-weight:700;font-size:16px;padding:8px 16px;border-radius:12px}
+.hero-flow em{font-style:normal;color:var(--magenta);font-weight:800;align-self:center}
+
+/* intro diagram */
+.intro-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.diagram{position:relative;width:min(100%,460px);aspect-ratio:1/1;margin:0 auto}
+.diagram svg{position:absolute;inset:0;width:100%;height:100%}
+.diagram .ring{position:absolute;inset:12%;border:2px dashed #C9D0E0;border-radius:50%}
+.dnode{position:absolute;transform:translate(-50%,-50%);width:23%;aspect-ratio:1/1;border-radius:22px;background:#fff;border:2px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:clamp(12px,2.6vw,15px);color:var(--navy);line-height:1.25;padding:4px}
+.dnode .ic{font-size:clamp(20px,5vw,30px);line-height:1;margin-bottom:4px}
+.dcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:33%;aspect-ratio:1/1;border-radius:50%;background:linear-gradient(140deg,var(--navy),var(--navy-2));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(15px,3.4vw,21px);box-shadow:0 0 0 10px rgba(214,36,110,.12),0 12px 30px rgba(27,42,78,.3)}
+.dcenter small{font-size:.62em;font-weight:600;opacity:.85;margin-top:2px}
+.analogy{margin-top:22px;border-left:5px solid var(--magenta);background:var(--magenta-soft);border-radius:0 14px 14px 0;padding:18px 22px;font-size:19px;font-weight:600;color:var(--navy)}
+.analogy b{color:var(--magenta)}
+.can-title{margin-top:56px}
+.cards6{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+.ucard{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.ucard .ic{width:52px;height:52px;border-radius:14px;background:var(--navy-soft);display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px}
+.ucard:nth-child(even) .ic{background:var(--magenta-soft)}
+.ucard h3{font-size:20px;margin-bottom:6px}
+.ucard p{margin:0;color:var(--muted);font-size:17px}
+
+/* wizard */
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:28px 0 26px;padding:0;list-style:none}
+.stepper li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;color:var(--muted);cursor:pointer;font-size:16px}
+.stepper li .n{flex:0 0 32px;height:32px;border-radius:50%;background:var(--navy-soft);color:var(--navy);display:flex;align-items:center;justify-content:center;font-size:16px}
+.stepper li.active{border-color:var(--magenta);color:var(--navy)}
+.stepper li.active .n{background:var(--magenta);color:#fff}
+.stepper li.done .n{background:var(--navy);color:#fff}
+.panel{background:#fff;border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:32px}
+.panel[hidden]{display:none}
+.panel h3{font-size:24px}
+.panel .desc{color:var(--muted);margin:0 0 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tab{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 18px;font-weight:700;font-size:17px;cursor:pointer;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.topics{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.topic{text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:18px 20px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.topic:hover{border-color:#B8C1D6}
+.topic.selected{border-color:var(--magenta);box-shadow:0 0 0 4px var(--magenta-soft)}
+.topic strong{display:block;font-size:19px;color:var(--navy);margin-bottom:4px}
+.topic span{font-size:15px;color:var(--muted)}
+.field{margin-top:22px}
+.field label{display:block;font-weight:700;color:var(--navy);margin-bottom:8px;font-size:18px}
+.field .hint{font-size:15px;color:var(--muted);margin:-4px 0 8px}
+.field input,.field textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px 16px;font-size:18px;background:#fff}
+.field input:focus,.field textarea:focus{border-color:var(--navy);outline:none}
+.field textarea{min-height:84px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips span{background:var(--navy-soft);color:var(--navy);font-weight:600;font-size:15px;padding:5px 12px;border-radius:999px}
+.custom-box{margin-top:26px;padding:20px;border:2px dashed #C9D0E0;border-radius:16px;background:var(--bg-alt)}
+.custom-box h4{margin:0 0 4px;color:var(--navy);font-size:18px}
+.colors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.color-opt{border:2px solid var(--line);border-radius:16px;padding:16px;background:#fff;cursor:pointer;text-align:left;font-weight:700;color:var(--navy);font-size:18px}
+.color-opt.selected{border-color:var(--magenta);box-shadow:0 0 0 4px var(--magenta-soft)}
+.swatch{display:flex;height:40px;border-radius:10px;overflow:hidden;margin-bottom:10px}
+.swatch i{flex:1}
+.wiz-nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.warn{color:var(--magenta);font-weight:700;font-size:16px;min-height:1.4em;margin-top:10px}
+.summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.summary span{background:var(--navy-soft);border-radius:10px;padding:6px 12px;font-size:15px;font-weight:600;color:var(--navy)}
+.prompt-card{border:2px solid var(--line);border-radius:18px;overflow:hidden;margin-top:20px}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:var(--navy);color:#fff}
+.prompt-head h4{margin:0;font-size:18px}
+.prompt-head .tag{background:var(--magenta);border-radius:8px;padding:2px 10px;font-size:14px;margin-right:8px}
+.prompt-head .copy-btn{background:#fff;color:var(--navy)}
+.prompt-head .copy-btn.done{background:var(--teal);color:#fff}
+.prompt-body{margin:0;padding:20px;white-space:pre-wrap;font-family:inherit;font-size:16.5px;line-height:1.75;background:#FBFCFE;max-height:440px;overflow:auto}
+.prompt-body mark{background:var(--magenta-soft);color:var(--magenta);font-weight:700;padding:0 3px;border-radius:4px}
+.tip{background:var(--teal-soft);border-radius:14px;padding:14px 18px;margin-top:18px;font-size:16px;color:#0E5E5E}
+
+/* previews */
+.prev-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.preview{border-radius:16px;background:#EEF0F5;padding:22px;overflow:hidden}
+.preview[hidden]{display:none}
+.gform{max-width:640px;margin:0 auto}
+.gform .card{background:#fff;border-radius:12px;padding:20px 22px;margin-bottom:12px;border:1px solid #DADCE0}
+.gform .head{border-top:10px solid var(--navy)}
+.gform .head h4{margin:0 0 6px;font-size:22px;color:#202124}
+.gform .head p{margin:0;color:#5F6368;font-size:15px}
+.gform .q{font-size:16px;color:#202124;font-weight:600;margin-bottom:10px}
+.gform .q .req{color:#D93025}
+.gform .ans{border-bottom:1.5px solid #BDC1C6;color:#5F6368;padding:4px 0;font-size:15px}
+.gform .radio{display:flex;flex-direction:column;gap:6px;font-size:15px;color:#202124}
+.gform .radio i{display:inline-block;width:16px;height:16px;border:2px solid #5F6368;border-radius:50%;vertical-align:-3px;margin-right:8px}
+.gform .radio i.on{border-color:var(--navy);box-shadow:inset 0 0 0 3px #fff;background:var(--navy)}
+.gform .submit{display:inline-block;background:var(--navy);color:#fff;border-radius:6px;padding:8px 22px;font-weight:700;font-size:15px}
+.sheet-wrap{background:#fff;border-radius:10px;border:1px solid #DADCE0;overflow:auto}
+.sheet-bar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #DADCE0;font-size:15px;color:#3C4043}
+.sheet-bar b{color:#188038}
+table.sheet{border-collapse:collapse;min-width:100%;font-size:14px;white-space:nowrap}
+table.sheet th,table.sheet td{border:1px solid #D7DBE3;padding:8px 12px;text-align:left}
+table.sheet th{background:var(--navy);color:#fff;font-weight:700}
+table.sheet tbody tr:nth-child(odd) td{background:#fff}
+table.sheet tbody tr:nth-child(even) td{background:#E6F6F6}
+table.sheet td.rn,table.sheet th.rn{background:#F1F3F4!important;color:#5F6368;text-align:center;font-weight:400;width:36px}
+.st-ok{color:#188038;font-weight:700}
+.st-na{color:#80868B}
+.mail{max-width:620px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #DADCE0}
+.mail-meta{padding:12px 18px;font-size:14px;color:#5F6368;border-bottom:1px solid #EEE;line-height:1.6}
+.mail-meta b{color:#202124}
+.mail-hero{padding:26px 24px;color:#fff}
+.mail-hero h4{margin:0 0 4px;font-size:22px;color:#fff}
+.mail-hero p{margin:0;opacity:.9;font-size:15px}
+.mail-body{padding:22px 24px;font-size:15.5px;color:#333}
+.mail-body table{width:100%;border-collapse:collapse;margin:14px 0}
+.mail-body th,.mail-body td{padding:10px 12px;border-bottom:1px solid #EEE;text-align:left;vertical-align:top}
+.mail-body th{width:38%;font-weight:700}
+.mail-foot{padding:14px 24px;font-size:13px;color:#777;background:#FAFAFA}
+
+/* guide */
+.steps10{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:28px;counter-reset:s}
+.gcard{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:22px 20px 20px;box-shadow:var(--shadow)}
+.gcard .num{width:44px;height:44px;border-radius:12px;background:var(--navy);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.gcard.key .num{background:var(--magenta)}
+.gcard h3{font-size:19px;margin-bottom:6px}
+.gcard p{margin:0;font-size:16px;color:var(--muted)}
+.gcard code{background:var(--navy-soft);padding:1px 6px;border-radius:6px;font-size:15px;color:var(--navy)}
+.auth-flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.auth-flow span{font-size:14px;font-weight:700;background:var(--magenta-soft);color:var(--magenta);border-radius:8px;padding:3px 8px}
+
+/* errors */
+.master{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border-radius:24px;padding:30px;margin-top:26px;box-shadow:0 14px 36px rgba(27,42,78,.25)}
+.master-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.master h3{color:#fff;margin:0;font-size:22px}
+.master h3 span{background:var(--magenta);border-radius:8px;padding:2px 10px;font-size:15px;margin-right:8px;vertical-align:2px}
+.master .copy-btn{background:var(--magenta);font-size:17px;padding:11px 20px}
+.master .copy-btn.done{background:var(--teal)}
+.master blockquote{margin:0;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.25);border-radius:16px;padding:20px 22px;font-size:clamp(18px,2.4vw,22px);font-weight:600;line-height:1.7}
+.master blockquote em{font-style:normal;color:#FFB3D1}
+.flow3{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch;margin:30px 0 10px}
+.f3{background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px;text-align:center}
+.f3 .ic{font-size:34px}
+.f3 .n{display:inline-block;background:var(--magenta);color:#fff;border-radius:999px;font-size:14px;font-weight:800;padding:2px 12px;margin:6px 0}
+.f3 h4{margin:4px 0;color:var(--navy);font-size:19px}
+.f3 p{margin:0;font-size:15px;color:var(--muted)}
+.f3 .red{display:inline-block;margin-top:8px;font-family:Consolas,monospace;font-size:13px;color:#C5221F;background:#FCE8E6;border-radius:6px;padding:2px 8px}
+.arrow{align-self:center;font-size:30px;color:var(--magenta);font-weight:800}
+.acc{margin-top:26px;display:flex;flex-direction:column;gap:12px}
+.acc-item{border:2px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}
+.acc-item.open{border-color:var(--navy)}
+.acc-btn{width:100%;display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:0;padding:18px 20px;cursor:pointer;font-weight:700;font-size:18px;color:var(--navy)}
+.acc-btn .q{flex:0 0 34px;height:34px;border-radius:10px;background:var(--magenta-soft);color:var(--magenta);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.acc-btn .chev{margin-left:auto;transition:transform .2s;font-size:20px;color:var(--muted)}
+.acc-item.open .chev{transform:rotate(180deg)}
+.acc-panel{padding:0 20px 20px;display:none}
+.acc-item.open .acc-panel{display:block}
+.acc-row{display:grid;grid-template-columns:90px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:17px}
+.acc-row .k{font-weight:800;color:var(--navy)}
+.acc-row ol,.acc-row ul{margin:0;padding-left:20px}
+.fixp{margin-top:8px;background:var(--navy-soft);border-radius:14px;padding:14px 16px}
+.fixp-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;font-weight:800;color:var(--navy);font-size:16px}
+.fixp p{margin:0;font-size:16px;white-space:pre-wrap}
+
+footer{padding:40px 0 48px;text-align:center;border-top:1px solid var(--line)}
+footer .disc{font-size:13px;color:#8A92A6;margin:0 0 10px}
+footer .credit{font-size:12.5px;color:#B0B6C4;letter-spacing:.3px;margin:0}
+
+@media (max-width:900px){
+  .intro-grid{grid-template-columns:1fr;gap:30px}
+  .cards6{grid-template-columns:repeat(2,1fr)}
+  .flow3{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);justify-self:center;line-height:1}
+}
+@media (max-width:640px){
+  body{font-size:17px}
+  .wrap{padding:0 16px}
+  section{padding:54px 0}
+  .hero{padding:64px 0 60px}
+  .brand span{display:none}
+  .cards6,.topics,.colors{grid-template-columns:1fr}
+  .stepper{grid-template-columns:repeat(4,1fr);gap:6px}
+  .stepper li{flex-direction:column;gap:4px;padding:10px 4px;font-size:13px;text-align:center}
+  .panel{padding:22px 16px;border-radius:18px}
+  .prompt-head{flex-wrap:wrap}
+  .acc-row{grid-template-columns:1fr;gap:2px}
+  .preview{padding:12px}
+  .master{padding:22px 18px}
+  .btn{padding:13px 20px;font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="주요 메뉴">
+  <div class="wrap">
+    <a class="brand" href="#top">청양군청 <b>AI</b><span> 실무교육</span></a>
+    <div class="navlinks">
+      <a href="#about">앱스스크립트란?</a>
+      <a href="#lab">실습 마법사</a>
+      <a href="#guide">실행 순서</a>
+      <a href="#errors">오류 대응</a>
+    </div>
+  </div>
+</nav>
+
+<!-- 1. 첫 화면 -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="badge"><i></i>공직자 대상 · 코딩 경험 없어도 OK</span>
+    <h1><small>청양군청 AI 실무교육</small>앱스스크립트 <span class="hl">자동화 실습실</span></h1>
+    <p class="sub">코드는 <b>AI가 쓰고</b>, 나는 <b>복사·붙여넣기·실행</b>만!<br>청양군 업무를 자동화해 봅니다.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="startBtn" type="button">시작해 보기 →</button>
+      <a class="btn btn-ghost" href="#about">앱스스크립트가 뭔가요?</a>
+    </div>
+    <div class="hero-flow" aria-label="실습 흐름">
+      <span>① 주제 고르기</span><em>›</em><span>② 프롬프트 복사</span><em>›</em><span>③ AI에게 코드 받기</span><em>›</em><span>④ 붙여넣고 실행</span>
+    </div>
+  </div>
+</header>
+
+<!-- 2. 앱스스크립트란? -->
+<section id="about" class="alt">
+  <div class="wrap">
+    <div class="intro-grid">
+      <div>
+        <span class="eyebrow">STEP 0 · 개념 이해</span>
+        <h2>앱스스크립트(Apps Script)란?</h2>
+        <p class="lead">구글폼·스프레드시트·Gmail·캘린더·드라이브·문서를 <b>서로 연결</b>해서, 매번 손으로 하던 <b>반복 업무를 자동으로 처리</b>해 주는 구글의 자동화 도구입니다. 구글 계정만 있으면 웹브라우저에서 바로 쓸 수 있어요.</p>
+        <div class="analogy">💡 한마디로, <b>엑셀 매크로처럼 반복 작업을 대신해 주는 자동화 비서</b>예요.<br>
+          <span style="font-weight:500;font-size:17px;color:var(--muted)">신청서가 들어오면 → 시트에 정리하고 → 확인 메일까지 보내는 일을 비서가 알아서 합니다.</span></div>
+      </div>
+      <div class="diagram" role="img" aria-label="가운데 Apps Script와 주변 6개 구글 서비스가 연결된 그림">
+        <div class="ring"></div>
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <g stroke="#D6246E" stroke-width=".6" stroke-dasharray="1.6 1.4" opacity=".55">
+            <line x1="50" y1="50" x2="50" y2="12"/><line x1="50" y1="50" x2="82.9" y2="31"/>
+            <line x1="50" y1="50" x2="82.9" y2="69"/><line x1="50" y1="50" x2="50" y2="88"/>
+            <line x1="50" y1="50" x2="17.1" y2="69"/><line x1="50" y1="50" x2="17.1" y2="31"/>
+          </g>
+        </svg>
+        <div class="dnode" style="left:50%;top:12%"><span class="ic">📝</span>구글폼</div>
+        <div class="dnode" style="left:82.9%;top:31%"><span class="ic">📊</span>스프레드<br>시트</div>
+        <div class="dnode" style="left:82.9%;top:69%"><span class="ic">✉️</span>Gmail</div>
+        <div class="dnode" style="left:50%;top:88%"><span class="ic">📅</span>캘린더</div>
+        <div class="dnode" style="left:17.1%;top:69%"><span class="ic">📁</span>드라이브</div>
+        <div class="dnode" style="left:17.1%;top:31%"><span class="ic">📄</span>문서</div>
+        <div class="dcenter">Apps<br>Script<small>자동화 비서</small></div>
+      </div>
+    </div>
+
+    <h3 class="can-title" style="font-size:26px">이런 걸 만들 수 있어요</h3>
+    <div class="cards6">
+      <div class="ucard"><div class="ic">📝</div><h3>신청서 자동 접수</h3><p>구글폼을 자동으로 만들고, 제출된 신청을 한곳에 모아요.</p></div>
+      <div class="ucard"><div class="ic">📊</div><h3>응답 자동 정리·서식</h3><p>새 응답이 들어올 때마다 시트에 제목 행·줄무늬 서식을 입혀요.</p></div>
+      <div class="ucard"><div class="ic">✉️</div><h3>확인 메일 자동 발송</h3><p>제출한 분께 신청 내용이 담긴 확인 메일을 바로 보내요.</p></div>
+      <div class="ucard"><div class="ic">⏰</div><h3>마감 알림</h3><p>정해 둔 날짜·시간에 담당자나 신청자에게 알림 메일을 보내요.</p></div>
+      <div class="ucard"><div class="ic">📅</div><h3>일정 자동 등록</h3><p>예약·신청 날짜를 구글 캘린더에 일정으로 자동 등록해요.</p></div>
+      <div class="ucard"><div class="ic">📄</div><h3>보고서 자동 작성</h3><p>시트 데이터를 모아 구글 문서로 집계·보고서 초안을 만들어요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 실습 마법사 -->
+<section id="lab">
+  <div class="wrap">
+    <span class="eyebrow">실습 마법사</span>
+    <h2>4단계로 나만의 자동화 프롬프트 만들기</h2>
+    <p class="lead">주제와 옵션을 고르면, AI에게 그대로 붙여 넣을 프롬프트가 완성됩니다.</p>
+
+    <ol class="stepper" id="stepper">
+      <li data-step="1"><span class="n">1</span>주제 선택</li>
+      <li data-step="2"><span class="n">2</span>옵션</li>
+      <li data-step="3"><span class="n">3</span>프롬프트</li>
+      <li data-step="4"><span class="n">4</span>예시 화면</li>
+    </ol>
+
+    <!-- step1 -->
+    <div class="panel" data-panel="1">
+      <h3>1단계 · 주제 선택</h3>
+      <p class="desc">분야 탭을 누르고 주제 카드를 고르세요. 필수 항목이 자동으로 채워지며, 자유롭게 고칠 수 있어요.</p>
+      <div class="tabs" role="tablist" id="catTabs"></div>
+      <div class="topics" id="topicList"></div>
+
+      <div class="custom-box">
+        <h4>✏️ 주제·필수 항목 (직접 입력·수정 가능)</h4>
+        <div class="field">
+          <label for="topicInput">주제</label>
+          <input id="topicInput" type="text" placeholder="예: 청양군 ○○ 행사 참가 신청">
+        </div>
+        <div class="field">
+          <label for="fieldsInput">필수 항목</label>
+          <p class="hint">쉼표(,)로 구분해 입력하세요.</p>
+          <textarea id="fieldsInput" placeholder="예: 이름, 연락처, 거주 읍면, 참여 날짜"></textarea>
+          <div class="chips" id="fieldChips"></div>
+        </div>
+      </div>
+      <div class="warn" id="warn1" role="alert"></div>
+      <div class="wiz-nav"><span></span><button class="btn btn-navy" type="button" data-next="2">다음: 옵션 고르기 →</button></div>
+      <p class="note">모든 주제·예시는 교육용 가상 예시입니다. 실제 행사 일정·운영 여부와 무관합니다.</p>
+    </div>
+
+    <!-- step2 -->
+    <div class="panel" data-panel="2" hidden>
+      <h3>2단계 · 옵션</h3>
+      <p class="desc">확인 메일에 표시할 보내는 사람(부서명)과 메일 색상을 고르세요.</p>
+      <div class="field">
+        <label for="deptInput">보내는 부서명</label>
+        <input id="deptInput" type="text" placeholder="예: 청양군 문화관광과">
+      </div>
+      <div class="field">
+        <label>메일 색상</label>
+        <div class="colors" id="colorList"></div>
+      </div>
+      <div class="warn" id="warn2" role="alert"></div>
+      <div class="wiz-nav">
+        <button class="btn btn-ghost" type="button" data-next="1">← 이전</button>
+        <button class="btn btn-navy" type="button" data-next="3">다음: 프롬프트 만들기 →</button>
+      </div>
+    </div>
+
+    <!-- step3 -->
+    <div class="panel" data-panel="3" hidden>
+      <h3>3단계 · 프롬프트 생성</h3>
+      <p class="desc">A를 먼저 AI에게 보내 폼과 시트를 만들고, 완료되면 같은 대화창에 B를 보내세요.</p>
+      <div class="summary" id="summary"></div>
+
+      <div class="prompt-card">
+        <div class="prompt-head"><h4><span class="tag">A</span>폼과 시트 만들기</h4><button class="copy-btn" type="button" data-copy-target="promptA">복사하기</button></div>
+        <pre class="prompt-body" id="promptA"></pre>
+      </div>
+      <div class="prompt-card">
+        <div class="prompt-head"><h4><span class="tag">B</span>확인 메일 자동 발송</h4><button class="copy-btn" type="button" data-copy-target="promptB">복사하기</button></div>
+        <pre class="prompt-body" id="promptB"></pre>
+      </div>
+      <div class="tip">💡 순서: 프롬프트 A 복사 → AI(ChatGPT·Gemini·Claude 등)에 붙여넣기 → 받은 코드를 아래 <a href="#guide">실행 순서</a>대로 실행 → 성공하면 프롬프트 B로 기능 추가</div>
+      <div class="wiz-nav">
+        <button class="btn btn-ghost" type="button" data-next="2">← 이전</button>
+        <button class="btn btn-navy" type="button" data-next="4">다음: 예시 화면 보기 →</button>
+      </div>
+    </div>
+
+    <!-- step4 -->
+    <div class="panel" data-panel="4" hidden>
+      <h3>4단계 · 예시 화면</h3>
+      <p class="desc">완성되면 대략 이런 모습이 됩니다. (실제 화면은 AI가 만든 코드에 따라 다를 수 있어요)</p>
+      <div class="prev-tabs" role="tablist" id="prevTabs">
+        <button class="tab" role="tab" aria-selected="true" data-prev="form">📝 구글폼 화면</button>
+        <button class="tab" role="tab" aria-selected="false" data-prev="sheet">📊 응답 시트 화면</button>
+        <button class="tab" role="tab" aria-selected="false" data-prev="mail">✉️ 확인 메일 화면</button>
+      </div>
+      <div class="preview" id="prev-form"></div>
+      <div class="preview" id="prev-sheet" hidden></div>
+      <div class="preview" id="prev-mail" hidden></div>
+      <p class="note">미리보기는 교육용 가상 예시이며, 이름·연락처 등은 모두 가상 값입니다.</p>
+      <div class="wiz-nav">
+        <button class="btn btn-ghost" type="button" data-next="3">← 프롬프트로 돌아가기</button>
+        <a class="btn btn-primary" href="#guide">실행 순서 보러 가기 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 실행 순서 -->
+<section id="guide" class="alt">
+  <div class="wrap">
+    <span class="eyebrow">실행 순서 가이드</span>
+    <h2>AI가 준 코드, 이렇게 실행해요</h2>
+    <p class="lead">처음 한 번만 익히면 다음부터는 같은 순서의 반복입니다.</p>
+    <div class="steps10">
+      <div class="gcard"><div class="num">1</div><h3>script.google.com 접속</h3><p>구글 계정으로 로그인한 뒤 주소창에 <code>script.google.com</code> 입력</p></div>
+      <div class="gcard"><div class="num">2</div><h3>새 프로젝트</h3><p>왼쪽 위 <b>[새 프로젝트]</b> 클릭 → 프로젝트 이름도 바꿔 두면 좋아요</p></div>
+      <div class="gcard"><div class="num">3</div><h3>기존 코드 전체 삭제</h3><p>편집창 클릭 → <code>Ctrl+A</code> → <code>Delete</code> (기본 <code>myFunction</code> 지우기)</p></div>
+      <div class="gcard"><div class="num">4</div><h3>붙여넣기</h3><p>AI가 준 <b>전체 코드</b>를 <code>Ctrl+V</code>로 붙여넣기</p></div>
+      <div class="gcard"><div class="num">5</div><h3>저장</h3><p>💾 저장 아이콘 또는 <code>Ctrl+S</code>. 저장하지 않으면 예전 코드가 실행돼요</p></div>
+      <div class="gcard key"><div class="num">6</div><h3>함수 선택</h3><p>상단 드롭다운에서 AI가 안내한 <b>실행할 함수</b>를 정확히 선택</p></div>
+      <div class="gcard key"><div class="num">7</div><h3>실행</h3><p>▶ <b>[실행]</b> 버튼 클릭</p></div>
+      <div class="gcard key"><div class="num">8</div><h3>권한 승인</h3><p>처음 한 번 승인 창이 떠요</p>
+        <div class="auth-flow"><span>계정 선택</span><span>고급</span><span>프로젝트로 이동</span><span>허용</span></div></div>
+      <div class="gcard"><div class="num">9</div><h3>로그의 링크 확인</h3><p>아래 <b>실행 로그</b>에 나온 폼·시트 링크를 눌러 열어 보기</p></div>
+      <div class="gcard"><div class="num">10</div><h3>테스트 응답 제출</h3><p>폼에 가상 값으로 직접 응답해 보고 시트·메일 결과 확인</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 오류 대응 -->
+<section id="errors">
+  <div class="wrap">
+    <span class="eyebrow">오류 대응 매뉴얼</span>
+    <h2>오류가 나도 당황하지 마세요</h2>
+    <p class="lead">오류는 고장이 아니라 <b>AI에게 줄 힌트</b>입니다. 아래 만능 프롬프트 하나면 대부분 해결돼요.</p>
+
+    <div class="master">
+      <div class="master-top">
+        <h3><span>만능</span>수정 프롬프트</h3>
+        <button class="copy-btn" type="button" data-copy-target="masterPrompt">복사하기</button>
+      </div>
+      <blockquote id="masterPrompt">아래 오류가 발생했어. 원인을 쉽게 설명하고, 기존 기능과 파일은 유지한 채 수정된 전체 코드를 다시 줘. <em>[오류 메시지 붙여넣기]</em></blockquote>
+    </div>
+
+    <h3 style="margin-top:44px;font-size:24px">오류 대처 3단계</h3>
+    <div class="flow3">
+      <div class="f3"><div class="ic">📋</div><span class="n">1단계</span><h4>빨간 오류 문구 복사</h4><p>실행 로그에 나온 빨간 글씨를 그대로 드래그해 복사</p><span class="red">TypeError: Cannot read …</span></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="f3"><div class="ic">🤖</div><span class="n">2단계</span><h4>만능 프롬프트에 붙여 AI에게</h4><p>[오류 메시지 붙여넣기] 자리에 붙여 <b>같은 대화창</b>에 전달</p></div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="f3"><div class="ic">🔁</div><span class="n">3단계</span><h4>전체 코드 교체 후 저장·재실행</h4><p>기존 코드 전체 삭제 → 새 코드 붙여넣기 → 저장 → 다시 실행</p></div>
+    </div>
+
+    <h3 style="margin-top:44px;font-size:24px">증상별 해결 방법</h3>
+    <div class="acc" id="accList"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="disc">이 페이지의 모든 주제·화면·값은 교육용 가상 예시이며, 실제 행사 일정이나 행정 절차와 무관합니다.</p>
+    <p class="credit">Designed by 예온컴퍼니 · AI 강사 예지영</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- 데이터 ---------- */
+var CATS = [
+  {name:"축제·관광", items:[
+    ["청양고추구기자축제 자원봉사자 모집","이름, 연락처, 거주 읍면, 희망 활동 분야, 참여 가능 날짜"],
+    ["칠갑산 알프스마을 얼음분수축제 단체 방문 예약","단체명, 대표자 연락처, 방문 희망 날짜, 인원, 희망 체험"],
+    ["천장호 출렁다리 사진 공모전 응모","이름, 연락처, 사진 제목, 촬영 장소, 사진 설명"],
+    ["청양 숨은 맛집 주민 추천 투표","추천 가게명, 위치 읍면, 추천 메뉴, 추천 이유"]]},
+  {name:"농업", items:[
+    ["구기자 수확 일손 돕기 신청","이름, 소속, 참여 날짜, 참여 인원, 이동 수단"],
+    ["농기계 임대 사전 예약","농가명, 연락처, 희망 농기계, 사용 희망일, 사용 장소"],
+    ["청년농업인 멘토링 신청","이름, 재배 작목, 영농 경력, 상담 희망 분야"],
+    ["청양 농산물 꾸러미 공동구매","부서명, 신청자, 꾸러미 종류, 수량, 수령 희망일"]]},
+  {name:"복지·보건", items:[
+    ["어르신 스마트폰 교실 신청","이름, 연락처, 거주 읍면, 배우고 싶은 기능, 희망 요일"],
+    ["경로당 프로그램 수요조사","경로당명, 희망 프로그램, 희망 요일, 예상 참여 인원"],
+    ["독거 어르신 안부 확인 자원봉사 신청","이름, 연락처, 활동 가능 지역, 활동 가능 요일"],
+    ["한파 쉼터 이용 의견 조사","이용 쉼터, 이용 빈도, 불편 사항, 개선 의견"]]},
+  {name:"생활 민원", items:[
+    ["마을 생활불편 신고","신고 위치, 불편 유형, 내용, 사진 유무, 연락처"],
+    ["대형폐기물 수거 예약","신청자, 주소, 품목, 수량, 희망 수거일"],
+    ["버스 승강장 개선 의견","승강장 위치, 개선 필요 사항, 이용 시간대"],
+    ["마을 안전 위험 장소 제보","위치, 위험 유형, 내용, 연락처"]]},
+  {name:"내부 업무", items:[
+    ["부서 워크숍 참석·식사 조사","이름, 부서, 참석 여부, 식사 여부, 차량 탑승 여부"],
+    ["회의실·관용차 예약","부서, 사용자, 사용 날짜, 시간, 목적"],
+    ["직원 AI 교육 수요조사","부서, 직급, 관심 AI 도구, 희망 교육 주제"],
+    ["업무 개선 아이디어 공모","부서, 제안자, 제안 제목, 현재 문제점, 개선 방안"]]},
+  {name:"주민 참여", items:[
+    ["주민참여예산 아이디어 공모","이름, 거주 읍면, 사업 제목, 필요 이유, 예상 효과"],
+    ["청소년 진로체험 신청","학생 이름, 학교, 학년, 희망 체험 분야, 보호자 연락처"],
+    ["귀농·귀촌 상담 예약","이름, 연락처, 현재 거주지, 관심 작목, 상담 희망일"],
+    ["청양 주민 디지털 교육 신청","희망 교육과정, 희망 날짜, 참여 인원, 교육에 바라는 점"]]}
+];
+
+var COLORS = [
+  {id:"nm", name:"네이비·마젠타", a:"#1B2A4E", b:"#D6246E", soft:"#FCE8F1"},
+  {id:"nt", name:"네이비·청록",   a:"#1B2A4E", b:"#14A3A3", soft:"#E6F6F6"},
+  {id:"gg", name:"그린·골드",     a:"#2E6B3F", b:"#C9A227", soft:"#FBF4DC"}
+];
+
+var ERRORS = [
+  {s:"'확인되지 않은 앱' 경고가 떠요",
+   c:"내가 직접 만든 스크립트는 구글의 별도 검증을 받지 않았기 때문에 처음 권한을 줄 때 나오는 안내 화면입니다. 내 계정으로 만든 내 코드라면 일반적으로 나타나는 화면이에요.",
+   f:["계정 선택 후 화면 왼쪽 아래 <b>[고급]</b> 클릭","<b>[(프로젝트 이름)(으)로 이동(안전하지 않음)]</b> 클릭","권한 목록 확인 후 <b>[허용]</b>","기관 계정에서 '허용' 단계가 막혀 있으면 계정 관리자 정책일 수 있으니 담당 부서에 문의"],
+   p:"Apps Script 실행 시 '확인되지 않은 앱' 경고가 떠. 이 코드가 어떤 권한을 왜 요청하는지 쉽게 설명해 주고, 권한 승인 화면을 단계별로 안내해 줘."},
+  {s:"저장했는데 예전 코드가 실행돼요",
+   c:"저장이 완료되지 않았거나, 프로젝트 안에 다른 .gs 파일이 있어 같은 이름의 함수가 두 번 들어가 있는 경우가 많습니다.",
+   f:["<code>Ctrl+S</code>로 저장 후 파일 이름 옆 저장 표시가 사라졌는지 확인","왼쪽 파일 목록에 다른 .gs 파일이 있는지 확인 → 필요 없는 옛 파일 삭제","브라우저 새로고침 후 함수를 다시 골라 실행"],
+   p:"Apps Script에서 코드를 저장했는데 예전 코드가 실행되는 것 같아. 프로젝트 안에 함수 이름이 중복됐는지 확인하는 방법을 알려 주고, 파일 하나로 정리된 전체 코드를 다시 줘."},
+  {s:"함수를 잘못 골라 실행했어요",
+   c:"상단 드롭다운에서 다른 함수가 선택된 채 실행했습니다. 생성 함수를 여러 번 실행하면 폼·시트가 추가로 만들어질 수 있고, 제출 시 실행되는 함수를 직접 실행하면 오류가 날 수 있어요.",
+   f:["드롭다운에서 AI가 안내한 <b>실행할 함수</b>를 다시 선택해 실행","드라이브에서 중복으로 생긴 폼·시트가 있으면 필요 없는 쪽을 휴지통으로","어떤 함수를 실행해야 하는지 헷갈리면 아래 프롬프트로 확인"],
+   p:"Apps Script에서 실행할 함수를 잘못 골라 실행했어. 이 코드에서 내가 직접 실행해야 하는 함수와 실행하면 안 되는 함수를 표로 정리해 주고, 잘못 실행해서 생긴 문제가 있으면 정리 방법도 알려 줘."},
+  {s:"\"e is undefined\" 또는 \"Cannot read properties of undefined\" 오류",
+   c:"폼이 제출될 때 자동으로 실행되도록 만든 함수(예: onFormSubmit)를 편집기에서 직접 ▶실행하면, 제출 정보(e)가 없어서 이 오류가 납니다.",
+   f:["직접 실행은 <b>설정 함수</b>만 하기","제출 함수는 폼에 테스트 응답을 실제로 제출해서 확인","그래도 나오면 오류 문구 전체를 만능 프롬프트로 전달"],
+   p:"Apps Script에서 'Cannot read properties of undefined' 오류가 났어. 어떤 함수를 직접 실행하면 안 되는지 설명하고, 직접 실행해도 안전하게 안내 메시지가 나오도록 수정한 전체 코드를 기존 기능과 파일은 유지한 채 다시 줘. [오류 메시지 붙여넣기]"},
+  {s:"\"함수를 찾을 수 없습니다\" 오류 메일이 와요",
+   c:"예전에 만든 트리거가 아직 남아 있는데, 코드를 교체하면서 그 트리거가 부르던 함수 이름이 바뀌거나 사라졌습니다.",
+   f:["편집기 왼쪽 <b>⏰ 트리거</b> 메뉴 열기","오래된 트리거를 모두 삭제","설정 함수를 다시 실행해 트리거를 새로 1개 만들기"],
+   p:"Apps Script에서 '함수를 찾을 수 없습니다' 오류 메일이 계속 와. 원인을 쉽게 설명하고, 설정 함수를 실행하면 기존 트리거를 모두 정리한 뒤 필요한 트리거 1개만 다시 만드는 전체 코드를 기존 기능과 파일은 유지한 채 다시 줘."},
+  {s:"메일이 안 와요 (스팸함 확인)",
+   c:"스팸함으로 분류되었거나, 이메일 주소 입력 오류, 트리거 미설정, 발송 중 오류, 계정별 일일 발송 한도 초과 등이 원인일 수 있습니다.",
+   f:["받은편지함 외에 <b>스팸함·프로모션함</b> 확인","시트의 '메일 발송상태' 열에 발송실패(사유)가 있는지 확인","⏰ 트리거 메뉴에 제출 트리거가 있는지 확인 → 없으면 설정 함수 재실행","편집기 왼쪽 <b>실행</b> 메뉴에서 실패한 실행 기록과 오류 확인"],
+   p:"구글폼 제출 후 확인 메일이 오지 않아. 트리거·이메일 주소·발송 한도 중 원인을 하나씩 점검하는 방법을 알려 주고, 발송 결과와 실패 사유가 시트에 남도록 수정한 전체 코드를 기존 기능과 파일은 유지한 채 다시 줘."},
+  {s:"새 응답에 서식이 안 붙어요",
+   c:"서식을 입히는 제출 트리거가 없거나, 서식이 실제 응답 시트가 아닌 다른 시트 탭에 적용되고 있을 수 있습니다.",
+   f:["⏰ 트리거 메뉴에서 제출 트리거가 있는지 확인","시트 하단 탭 이름이 코드에 적힌 시트 이름과 같은지 확인","실행 메뉴에서 제출 시 실행 기록에 오류가 있는지 확인"],
+   p:"구글폼에 새 응답이 들어오면 시트 서식(네이비 제목 행, 줄무늬)이 적용되지 않아. 원인을 설명하고, 새 응답에도 서식이 자동으로 유지되도록 수정한 전체 코드를 기존 기능과 파일은 유지한 채 다시 줘."},
+  {s:"메일이 두 번 와요",
+   c:"같은 역할의 트리거가 2개 이상(예: 폼 제출 트리거 + 시트 제출 트리거) 등록되어 한 번 제출에 두 번 실행되고 있을 가능성이 큽니다.",
+   f:["⏰ 트리거 메뉴에서 같은 함수가 여러 개 등록되어 있는지 확인","중복 트리거 삭제 또는 설정 함수 재실행(기존 트리거 정리 기능이 있는 경우)","잠금 기능과 '발송완료' 확인 로직이 코드에 있는지 AI에게 확인"],
+   p:"구글폼 제출 한 번에 확인 메일이 두 번 와. 트리거 중복 여부를 확인하는 방법을 알려 주고, 설정 함수 실행 시 트리거를 1개만 남기고 잠금 기능과 발송상태 확인으로 중복 발송을 막는 전체 코드를 기존 기능과 파일은 유지한 채 다시 줘."},
+  {s:"같은 이름의 파일이 여러 개라고 나와요",
+   c:"생성 함수를 여러 번 실행해서 드라이브에 같은 이름의 폼이나 시트가 여러 개 생겼습니다. 코드가 어떤 파일을 써야 할지 임의로 고르지 않도록 멈춘 상태예요.",
+   f:["구글 드라이브에서 해당 이름으로 검색","실제로 응답이 쌓인 파일을 남기고 나머지는 휴지통으로 이동(필요 시 다른 이름으로 변경)","설정 함수를 다시 실행"],
+   p:"Apps Script 실행 시 같은 이름의 파일이 여러 개라는 안내가 나와. 어떤 파일을 남겨야 하는지 확인하는 방법을 알려 주고, 사용할 파일을 ID로 고정해서 연결하는 전체 코드를 기존 기능과 파일은 유지한 채 다시 줘."},
+  {s:"코드가 중간에 끊겼어요",
+   c:"AI 답변 길이 제한 때문에 코드가 끝까지 나오지 않았습니다. 이 상태로 붙여넣으면 괄호가 닫히지 않아 오류가 납니다.",
+   f:["AI 답변의 마지막 줄이 <code>}</code>로 끝나는지 확인","끊겼다면 같은 대화창에 아래 프롬프트 전달","이어 받은 코드를 따로 붙이기보다 전체 코드를 한 번에 다시 받는 것이 안전"],
+   p:"코드가 중간에 끊겼어. 기존 기능은 그대로 유지하고, 설명은 줄인 채 처음부터 끝까지 빠짐없이 전체 코드를 다시 줘. 길면 '1/2', '2/2'처럼 나눠서 주고 어디에 이어 붙이는지 정확히 알려 줘."}
+];
+
+/* ---------- 상태 ---------- */
+var state = {cat:0, topicIdx:null, color:"nm", step:1};
+var $ = function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
+function fieldsArr(){return $("fieldsInput").value.split(/[,，\n]/).map(function(s){return s.trim();}).filter(Boolean);}
+function colorObj(){for(var i=0;i<COLORS.length;i++){if(COLORS[i].id===state.color)return COLORS[i];}return COLORS[0];}
+function dept(){return $("deptInput").value.trim();}
+
+/* ---------- 1단계 ---------- */
+function renderTabs(){
+  $("catTabs").innerHTML = CATS.map(function(c,i){
+    return '<button class="tab" role="tab" type="button" aria-selected="'+(i===state.cat)+'" data-cat="'+i+'">'+c.name+'</button>';
+  }).join("");
+}
+function renderTopics(){
+  var cur = $("topicInput").value.trim();
+  $("topicList").innerHTML = CATS[state.cat].items.map(function(t,i){
+    var sel = cur===t[0];
+    return '<button class="topic'+(sel?' selected':'')+'" type="button" data-topic="'+i+'"><strong>'+esc(t[0])+'</strong><span>'+esc(t[1])+'</span></button>';
+  }).join("");
+}
+function renderChips(){
+  $("fieldChips").innerHTML = fieldsArr().map(function(f){return '<span>'+esc(f)+'</span>';}).join("");
+}
+$("catTabs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-cat]"); if(!b)return;
+  state.cat=+b.getAttribute("data-cat"); renderTabs(); renderTopics();
+});
+$("topicList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-topic]"); if(!b)return;
+  var t=CATS[state.cat].items[+b.getAttribute("data-topic")];
+  $("topicInput").value=t[0]; $("fieldsInput").value=t[1];
+  renderTopics(); renderChips(); $("warn1").textContent="";
+});
+$("topicInput").addEventListener("input",renderTopics);
+$("fieldsInput").addEventListener("input",renderChips);
+
+/* ---------- 2단계 ---------- */
+function renderColors(){
+  $("colorList").innerHTML = COLORS.map(function(c){
+    return '<button class="color-opt'+(c.id===state.color?' selected':'')+'" type="button" data-color="'+c.id+'" aria-pressed="'+(c.id===state.color)+'">'+
+      '<div class="swatch"><i style="background:'+c.a+'"></i><i style="background:'+c.b+'"></i><i style="background:'+c.soft+'"></i></div>'+c.name+'</button>';
+  }).join("");
+}
+$("colorList").addEventListener("click",function(e){
+  var b=e.target.closest("[data-color]"); if(!b)return;
+  state.color=b.getAttribute("data-color"); renderColors();
+});
+
+/* ---------- 3단계: 프롬프트 ---------- */
+function buildA(topic,fields){
+  return "구글 Apps Script로 구글폼과 응답 관리용 스프레드시트를 자동 생성하는 코드를 만들어 줘.\n"+
+  "1. 주제: [ "+topic+" ]\n"+
+  "2. 필수 항목: [ "+fields+" ]\n"+
+  "3. 주제에 맞는 제목·안내 문구와 추가 질문을 만들고, 질문 유형(단답형·객관식·체크박스·날짜)을 알맞게 골라 줘. 개인정보를 받으면 개인정보 수집·이용 동의 필수 항목을 마지막에 넣고, 제출 후 감사 메시지를 보여 줘.\n"+
+  "4. 응답 시트를 새로 만들어 폼과 연결하고, 제출 시간과 응답이 자동으로 쌓이게 해 줘.\n"+
+  "5. 첫 행은 네이비 배경·흰 굵은 글씨, 데이터 행은 흰색·연한 청록색 번갈아, 열 너비 조정·자동 줄바꿈·제목 행 고정·필터를 적용하고, 제출 트리거로 새 응답에도 서식이 유지되게 해 줘.\n"+
+  "6. 폼 작성·수정 링크와 시트 링크를 실행 로그에 표시하고, 실행할 함수 이름과 권한 승인 방법을 포함해 초보자용 안내와 전체 코드를 제공해 줘. Apps Script에서 지원하는 기능만 사용해 줘.";
+}
+function buildB(color,dep){
+  return "방금 만든 구글폼과 응답 스프레드시트에 이메일 자동 발송 기능을 추가해 줘.\n"+
+  "* 기존 폼에 '이메일 주소' 필수 항목을 단답형으로 추가하고, 이메일 형식만 입력되게 해 줘.\n"+
+  "* 제출하면 입력한 이메일로 [신청 감사 인사와 신청 내용을 담은 "+color+" 계열 HTML] 확인 메일을 MailApp으로 발송하고, 보내는 사람 이름은 ["+dep+"]으로 표시해 줘.\n"+
+  "* 기존 시트에 '메일 발송상태'와 '발송일시' 열을 추가하고, 열 제목으로 찾아 기록하며 기존 서식은 유지해 줘.\n"+
+  "* 발송 결과는 '발송완료' 또는 '발송실패(사유)'로 기록하고, 기능 추가 전 기존 응답은 '대상 아님'으로 표시해 줘.\n"+
+  "* 기존 폼과 시트를 그대로 쓰고 새 파일은 만들지 마. 저장된 정보나 파일 이름으로 자동 연결하고, 같은 이름이 여러 개면 임의로 고르지 말고 안내해 줘.\n"+
+  "* 설정 함수를 실행하면 기존 트리거를 정리한 뒤 스프레드시트 제출 트리거를 1개만 만들어 줘.\n"+
+  "* 잠금 기능으로 동시 제출과 중복 발송을 막고, 오류가 나도 원인을 시트와 로그에 쉬운 한국어로 남겨 줘.\n"+
+  "직접 실행할 함수는 설정 함수 1개로 하고, 전체 코드 교체 → 저장 → 설정 함수 실행 → 권한 승인만으로 완료되는 전체 코드를 제공해 줘. 기존 파일과 응답 데이터는 유지해 줘.";
+}
+var MARK_L="\u0001", MARK_R="\u0002";
+function hl(v){return MARK_L+v+MARK_R;}
+function toHTML(s){return esc(s).replace(/\u0001/g,"<mark>").replace(/\u0002/g,"</mark>");}
+function renderPrompts(){
+  var topic=$("topicInput").value.trim(), fields=fieldsArr().join(", "), c=colorObj(), d=dept();
+  $("promptA").innerHTML = toHTML(buildA(hl(topic),hl(fields)));
+  $("promptB").innerHTML = toHTML(buildB(hl(c.name),hl(d)));
+  $("summary").innerHTML = '<span>📌 '+esc(topic)+'</span><span>🏢 '+esc(d)+'</span><span>🎨 '+esc(c.name)+'</span>';
+}
+
+/* ---------- 4단계: 미리보기 ---------- */
+var NAMES=["홍길동","성춘향"];
+function fake(f,i){
+  if(/이메일/.test(f)) return i?"example2@example.com":"example@example.com";
+  if(/연락처|전화/.test(f)) return "010-0000-0000";
+  if(/가게명/.test(f)) return i?"○○분식":"○○식당";
+  if(/단체명/.test(f)) return i?"○○초등학교 학부모회":"○○마을 동호회";
+  if(/경로당명/.test(f)) return i?"○○2리 경로당":"○○1리 경로당";
+  if(/농가명/.test(f)) return i?"○○농원":"○○농장";
+  if(/부서명|부서|소속/.test(f)) return i?"○○팀":"○○과";
+  if(/학교/.test(f)) return i?"○○고등학교":"○○중학교";
+  if(/학년/.test(f)) return i?"1학년":"2학년";
+  if(/직급/.test(f)) return i?"8급":"7급";
+  if(/이름|신청자|제안자|사용자|대표자/.test(f)) return NAMES[i%2];
+  if(/주소/.test(f)) return "청양읍 ○○길 00";
+  if(/읍면|지역|거주지/.test(f)) return i?"정산면":"청양읍";
+  if(/위치|장소|쉼터/.test(f)) return i?"○○면 ○○리 마을회관 앞":"청양읍 ○○리 입구";
+  if(/요일/.test(f)) return i?"목요일":"화요일";
+  if(/날짜|희망일|수거일/.test(f)) return i?"○월 ○○일":"○월 ○일";
+  if(/시간대|^시간$/.test(f)) return i?"오후 2시~4시":"오전 10시~12시";
+  if(/인원/.test(f)) return i?"3명":"5명";
+  if(/수량/.test(f)) return i?"2개":"1개";
+  if(/여부|유무/.test(f)) return i?"아니요":"예";
+  if(/경력/.test(f)) return i?"1년 미만":"3년";
+  if(/빈도/.test(f)) return i?"월 1~2회":"주 1회";
+  return i?"(예시 응답 2)":"(예시 응답)";
+}
+function isChoice(f){return /읍면|여부|유무|요일|유형|분야|종류|빈도|직급|학년/.test(f);}
+function isDate(f){return /날짜|희망일|수거일/.test(f);}
+function choiceOpts(f){
+  if(/읍면/.test(f)) return ["청양읍","정산면","기타 읍·면"];
+  if(/여부|유무/.test(f)) return ["예","아니요"];
+  if(/요일/.test(f)) return ["화요일","목요일","기타"];
+  return [fake(f,0),fake(f,1),"기타"];
+}
+function renderPreviews(){
+  var topic=$("topicInput").value.trim(), fs=fieldsArr(), c=colorObj(), d=dept();
+  var personal = fs.some(function(f){return /이름|연락처|신청자|주소|제안자|사용자|대표자|전화/.test(f);});
+  // form
+  var h='<div class="gform"><div class="card head" style="border-top-color:'+c.a+'"><h4>'+esc(topic)+'</h4><p>아래 항목을 작성해 주세요. 제출하신 내용은 담당 부서에서 확인합니다. <span style="color:#D93025">* 필수항목</span></p></div>';
+  fs.forEach(function(f){
+    h+='<div class="card"><div class="q">'+esc(f)+' <span class="req">*</span></div>';
+    if(isChoice(f)){
+      h+='<div class="radio">'+choiceOpts(f).map(function(o,i){return '<span><i'+(i===0?' class="on" style="background:'+c.a+';border-color:'+c.a+'"':'')+'></i>'+esc(o)+'</span>';}).join("")+'</div>';
+    } else if(isDate(f)){
+      h+='<div class="ans">📅 연도. 월. 일.</div>';
+    } else {
+      h+='<div class="ans">'+esc(fake(f,0))+'</div>';
+    }
+    h+='</div>';
+  });
+  h+='<div class="card"><div class="q">이메일 주소 <span class="req">*</span> <span style="font-weight:400;color:#5F6368;font-size:13px">(프롬프트 B로 추가)</span></div><div class="ans">example@example.com</div></div>';
+  if(personal) h+='<div class="card"><div class="q">개인정보 수집·이용에 동의하십니까? <span class="req">*</span></div><div class="radio"><span><i class="on" style="background:'+c.a+';border-color:'+c.a+'"></i>동의합니다</span><span><i></i>동의하지 않습니다</span></div></div>';
+  h+='<span class="submit" style="background:'+c.a+'">제출</span></div>';
+  $("prev-form").innerHTML=h;
+
+  // sheet
+  var cols=["타임스탬프"].concat(fs).concat(["이메일 주소","메일 발송상태","발송일시"]);
+  var rows=[
+    ["2026-○○-○○ 09:12"].concat(fs.map(function(f){return fake(f,0);})).concat(["(기능 추가 전)","대상 아님","-"]),
+    ["2026-○○-○○ 10:35"].concat(fs.map(function(f){return fake(f,1);})).concat(["example2@example.com","발송완료","2026-○○-○○ 10:35"]),
+    ["2026-○○-○○ 14:08"].concat(fs.map(function(f,j){return fake(f,j%2);})).concat(["example@example.com","발송완료","2026-○○-○○ 14:08"])
+  ];
+  var s='<div class="sheet-wrap"><div class="sheet-bar"><b>▦</b> '+esc(topic)+' (응답) · 시트1</div><table class="sheet"><thead><tr><th class="rn"></th>'+
+    cols.map(function(x){return '<th>'+esc(x)+'</th>';}).join("")+'</tr></thead><tbody>';
+  rows.forEach(function(r,i){
+    s+='<tr><td class="rn">'+(i+2)+'</td>'+r.map(function(v){
+      var cls = v==="발송완료"?' class="st-ok"':(v==="대상 아님"?' class="st-na"':'');
+      return '<td'+cls+'>'+esc(v)+'</td>';}).join("")+'</tr>';
+  });
+  s+='</tbody></table></div><p style="font-size:14px;color:#5F6368;margin:10px 4px 0">↑ 1행은 네이비 제목 행(고정), 데이터 행은 흰색·연한 청록 줄무늬. 마지막 두 열은 프롬프트 B 적용 후 생깁니다.</p>';
+  $("prev-sheet").innerHTML=s;
+
+  // mail
+  var m='<div class="mail"><div class="mail-meta"><b>보낸사람</b> '+esc(d)+'<br><b>받는사람</b> example@example.com<br><b>제목</b> [접수 완료] '+esc(topic)+'</div>'+
+    '<div class="mail-hero" style="background:linear-gradient(135deg,'+c.a+','+c.a+' 60%,'+c.b+')"><h4>신청해 주셔서 감사합니다</h4><p>'+esc(topic)+' 접수가 완료되었습니다.</p></div>'+
+    '<div class="mail-body"><p><b>'+NAMES[0]+'</b>님, 안녕하세요.<br>'+esc(d)+'입니다. 아래 내용으로 정상 접수되었습니다.</p>'+
+    '<table>'+fs.map(function(f){return '<tr><th style="color:'+c.a+';background:'+c.soft+'">'+esc(f)+'</th><td>'+esc(fake(f,0))+'</td></tr>';}).join("")+'</table>'+
+    '<p style="margin:0">문의 사항은 담당 부서로 연락해 주세요.</p>'+
+    '<div style="margin-top:16px;height:4px;border-radius:4px;background:'+c.b+'"></div></div>'+
+    '<div class="mail-foot">본 메일은 발신 전용입니다. · '+esc(d)+'</div></div>';
+  $("prev-mail").innerHTML=m;
+}
+$("prevTabs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-prev]"); if(!b)return;
+  var k=b.getAttribute("data-prev");
+  Array.prototype.forEach.call(this.querySelectorAll("[data-prev]"),function(x){x.setAttribute("aria-selected",x===b);});
+  ["form","sheet","mail"].forEach(function(n){$("prev-"+n).hidden=(n!==k);});
+});
+
+/* ---------- 단계 이동 ---------- */
+function validate(upto){
+  if(upto>=2){
+    if(!$("topicInput").value.trim()||!fieldsArr().length){
+      $("warn1").textContent="주제와 필수 항목을 입력하거나 주제 카드를 골라 주세요."; return 1;
+    }
+  }
+  if(upto>=3){
+    if(!dept()){ $("warn2").textContent="보내는 부서명을 입력해 주세요. (예: 청양군 문화관광과)"; return 2; }
+  }
+  $("warn1").textContent=""; $("warn2").textContent=""; return 0;
+}
+function go(n,scroll){
+  var bad=validate(n); if(bad){ n=bad; }
+  state.step=n;
+  if(n>=3) renderPrompts();
+  if(n===4) renderPreviews();
+  Array.prototype.forEach.call(document.querySelectorAll("[data-panel]"),function(p){p.hidden=(+p.getAttribute("data-panel")!==n);});
+  Array.prototype.forEach.call(document.querySelectorAll("#stepper li"),function(li){
+    var s=+li.getAttribute("data-step");
+    li.classList.toggle("active",s===n); li.classList.toggle("done",s<n);
+    if(s===n) li.setAttribute("aria-current","step"); else li.removeAttribute("aria-current");
+  });
+  if(scroll!==false) $("stepper").scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-next]"); if(b) go(+b.getAttribute("data-next"));
+});
+$("stepper").addEventListener("click",function(e){
+  var li=e.target.closest("li[data-step]"); if(li) go(+li.getAttribute("data-step"));
+});
+$("startBtn").addEventListener("click",function(){
+  go(1,false); $("lab").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+/* ---------- 오류 아코디언 ---------- */
+$("accList").innerHTML = ERRORS.map(function(x,i){
+  return '<div class="acc-item"><button class="acc-btn" type="button" aria-expanded="false" aria-controls="acc'+i+'"><span class="q">Q'+(i+1)+'</span><span>'+esc(x.s)+'</span><span class="chev" aria-hidden="true">▾</span></button>'+
+    '<div class="acc-panel" id="acc'+i+'">'+
+      '<div class="acc-row"><div class="k">원인</div><div>'+esc(x.c)+'</div></div>'+
+      '<div class="acc-row"><div class="k">해결 방법</div><div><ol>'+x.f.map(function(t){return '<li>'+t+'</li>';}).join("")+'</ol></div></div>'+
+      '<div class="acc-row"><div class="k">수정 프롬프트</div><div><div class="fixp"><div class="fixp-top">📋 AI에게 보낼 문장<button class="copy-btn" type="button" data-copy-target="fix'+i+'">복사하기</button></div><p id="fix'+i+'">'+esc(x.p)+'</p></div></div></div>'+
+    '</div></div>';
+}).join("");
+$("accList").addEventListener("click",function(e){
+  var b=e.target.closest(".acc-btn"); if(!b)return;
+  var item=b.parentNode, open=!item.classList.contains("open");
+  item.classList.toggle("open",open); b.setAttribute("aria-expanded",open);
+});
+
+/* ---------- 복사 (클립보드 + 대체 방식) ---------- */
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text; ta.setAttribute("readonly","");
+  ta.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+  document.body.appendChild(ta);
+  ta.focus(); ta.select();
+  try{ ta.setSelectionRange(0,text.length); }catch(_){}
+  var ok=false; try{ ok=document.execCommand("copy"); }catch(_){ ok=false; }
+  document.body.removeChild(ta);
+  if(!ok){ window.prompt("자동 복사가 안 되는 환경입니다. 아래 내용을 길게 누르거나 Ctrl+C로 복사하세요.", text); }
+  return ok;
+}
+function copyText(text,btn){
+  var done=function(){
+    if(!btn._label) btn._label=btn.textContent;
+    btn.textContent="복사 완료!"; btn.classList.add("done");
+    clearTimeout(btn._t);
+    btn._t=setTimeout(function(){btn.textContent=btn._label; btn.classList.remove("done");},2000);
+  };
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(done,function(){ if(fallbackCopy(text)) done(); });
+  } else if(fallbackCopy(text)) done();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-copy-target]"); if(!b)return;
+  var el=$(b.getAttribute("data-copy-target"));
+  copyText(el.innerText||el.textContent,b);
+});
+
+/* ---------- 초기화 ---------- */
+$("deptInput").value="청양군 문화관광과";
+renderTabs(); renderTopics(); renderColors(); renderChips(); go(1,false);
+})();
+</script>
+</body>
+</html>
